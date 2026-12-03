@@ -26,9 +26,9 @@ import { Loader } from 'lucide-react';
  * @returns {JSX.Element} Router com todas as rotas da aplicação
  */
 const AppRoutes = () => {
-  const { loading } = useAuth();
+  const { isLoading } = useAuth();
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div
         style={{

@@ -9,23 +9,23 @@ import { useNavigate } from 'react-router-dom';
 import { Container } from '../../components/Container/Container';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { supabase } from '../../services/supabase';
 import { useForm } from 'react-hook-form';
 import { Input } from '../../components/Input/Input';
 import { RedirectText } from '../../components/RedirectText';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { registerRequest } from '../../services/api';
 
 /**
  * Schema de validação do formulário de registro usando Zod.
- * Valida nome com mínimo de 3 caracteres, email válido, senha com mínimo de 6 caracteres
+ * Valida nome com mínimo de 3 caracteres, nome de usuário obrigatório, senha com mínimo de 6 caracteres
  * e verifica se as senhas coincidem.
  * @type {z.ZodObject}
  */
 const schema = z
   .object({
     name: z.string().min(3, 'O nome deve conter pelo menos 3 caracteres'),
-    email: z.string().min(1, 'Campo obrigatório').email('Email inválido'),
+    username: z.string().min(1, 'Nome de usuário é obrigatório'),
     password: z.string().min(6, 'A senha deve conter pelo menos 6 caracteres'),
     confirmPassword: z.string()
   })
@@ -35,10 +35,10 @@ const schema = z
   });
 
 /**
- * Tipo infere do schema Zod para props do formulário de registro.
+ * Tipo inferido do schema Zod para props do formulário de registro.
  * @typedef {Object} FormRegisterProps
  * @property {string} name - Nome completo do usuário
- * @property {string} email - Email do usuário
+ * @property {string} username - Nome de usuário
  * @property {string} password - Senha escolhida
  * @property {string} confirmPassword - Confirmação da senha
  */
@@ -50,15 +50,15 @@ type FormRegisterProps = z.infer<typeof schema>;
  */
 const defaultValues: FormRegisterProps = {
   name: '',
-  email: '',
+  username: '',
   password: '',
   confirmPassword: ''
 };
 
 /**
  * Página de registro.
- * Permite que novos usuários criem uma conta fornecendo nome, email e senha.
- * Utiliza Supabase para criar novo usuário e salva o nome como metadata.
+ * Permite que novos usuários criem uma conta fornecendo nome, nome de usuário e senha.
+ * Utiliza a API DummyJSON (/users/add) para simular a criação de usuário.
  * Redireciona para /login após registro bem-sucedido.
  * @component
  * @returns {JSX.Element} Formulário de registro
@@ -89,34 +89,30 @@ export const Register = () => {
 
   /**
    * Função chamada ao submeter o formulário.
-   * Cria novo usuário e loga automaticamente usando Supabase. O nome é salvo nos metadados do usuário.
-   * O nome é salvo nos metadados do usuário.
+   * Separa o nome completo em `firstName` e `lastName`, chama `registerRequest` (`POST /users/add`,
+   * cadastro simulado na API DummyJSON), exibe notificação de sucesso ou erro e navega para `/login`.
    * @async
    * @param {FormRegisterProps} formData - Dados validados do formulário
    */
   const onSubmit = async (formData: FormRegisterProps) => {
     try {
       setIsLoading(true); // Começa a carregar
+      const [firstName, ...restName] = formData.name.trim().split(/\s+/);
+      const lastName = restName.join(' ');
 
-      const { error } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-        options: {
-          data: {
-            display_name: formData.name // Salva o nome no metadata do usuário
-          }
-        }
+      await registerRequest({
+        firstName,
+        lastName,
+        username: formData.username,
+        password: formData.password
       });
 
-      if (error) {
-        toast.error(`Erro ao cadastrar: ${error.message}`);
-        return;
-      }
-
-      toast.success('Cadastro realizado com sucesso!');
+      toast.success(
+        'Cadastro simulado com sucesso! Para testar o login no DummyJSON, use um usuário de teste (ex.: emilys / emilyspass).'
+      );
       navigate('/login');
     } catch (error) {
-      console.error(`Erro inesperado: ${error}`);
+      toast.error(error instanceof Error ? error.message : 'Erro ao cadastrar usuário');
     } finally {
       // Evita que o botão fique em "Carregando..." para sempre
       setIsLoading(false); // Para de carregar, dando certo ou errado
@@ -127,7 +123,7 @@ export const Register = () => {
     <Container>
       <RegisterContainer>
         <CardContainer>
-          <Title>Página de Registro</Title>
+          <Title>Crie uma conta grátis</Title>
           <Subtitle>Registre-se para continuar</Subtitle>
         </CardContainer>
         <form onSubmit={handleSubmit(onSubmit)} style={{ width: '100%' }}>
@@ -140,10 +136,10 @@ export const Register = () => {
             />
             <Spacing />
             <Input
-              name="email"
-              placeholder="Email"
+              name="username"
+              placeholder="Username"
               control={control}
-              errorMessage={errors?.email?.message}
+              errorMessage={errors?.username?.message}
             />
             <Spacing />
             <Input

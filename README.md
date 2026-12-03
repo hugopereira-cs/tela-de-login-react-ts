@@ -1,20 +1,6 @@
 # Tela de Login com React e TypeScript
 
-Aplicação web de autenticação moderna e funcional desenvolvida com React, TypeScript e Supabase. O projeto demonstra práticas recomendadas de desenvolvimento Front-end, incluindo gerenciamento de formulários, validação de esquemas, roteamento, gerenciamento de estado de autenticação e alternância de temas.
-
-<details>
-  <summary><strong>📸 Screenshots</strong></summary>
-  <br />
-  <h3 align="center">Temas</h3>
-  <p align="center">
-    <img src="./assets/lightTheme.png" width="400px"><img src="./assets/darkTheme.png" width="400px" >
-  </p>
-  <br />
-  <h3 align="center">Mobile</h3>
-  <p align="center">
-    <img src="./assets/mobile.png" width="400px">
-  </p>
-</details>
+Aplicação web de autenticação moderna desenvolvida com React, TypeScript e autenticação JWT integrada à API DummyJSON. O projeto demonstra práticas recomendadas de desenvolvimento Front-end, incluindo gerenciamento de formulários, validação de esquemas, roteamento, gerenciamento de estado de autenticação, renovação automática de tokens e alternância de temas.
 
 ## 🚀 Tecnologias Utilizadas
 
@@ -25,46 +11,45 @@ Aplicação web de autenticação moderna e funcional desenvolvida com React, Ty
 - **Styled Components**: Estilização de componentes utilizando CSS-in-JS.
 - **React Hook Form**: Gerenciamento eficiente de formulários com foco em performance.
 - **Zod**: Validação de esquemas de dados de forma declarativa e type-safe.
-- **Supabase**: Backend como serviço para autenticação e gerenciamento de usuários.
+- **DummyJSON Auth API (JWT)**: API REST pública utilizada para autenticação (`accessToken` e `refreshToken`), consulta de sessão e simulação de cadastro.
 - **Sonner**: Notificações (toasts) para feedback do usuário.
 - **Lucide React**: Ícones em componentes React.
 
 ## ✨ Funcionalidades
 
-- **Autenticação com Supabase**: Login e registro de novos usuários integrados ao Supabase Auth.
+- **Autenticação JWT com DummyJSON**: Login (`POST /auth/login`), consulta do usuário autenticado (`GET /auth/me`) e renovação automática de token (`POST /auth/refresh`) em respostas HTTP `401`, com persistência de `accessToken` e `refreshToken` no `localStorage`.
+- **Cadastro Simulado**: Envio de novo usuário para `POST /users/add` (o DummyJSON apenas simula a criação e não persiste o registro para logins futuros).
+- **Sessão Persistente com Loader Inicial**: Ao carregar a aplicação, exibe um indicador de carregamento (`isLoading`) enquanto valida o token salvo em `/auth/me`.
 - **Formulários Reativos**: Gerenciamento de estado de inputs através do React Hook Form.
 - **Validação em Tempo Real**: Validação de campos acionada no evento `onChange` com feedback instantâneo.
 - **Roteamento Dinâmico**: Navegação entre páginas (Welcome, Login, Register, Home) com React Router.
 - **Rotas Protegidas**: Acesso restrito à página Home apenas para usuários autenticados.
-- **Rotas Públicas**: Redirecionamento automático de usuários autenticados das páginas de login/registro para Home.
+- **Rotas Públicas**: Redirecionamento automático de usuários autenticados das páginas públicas (`/` , `/login`, `/register`) para `/home`.
 - **Gerenciamento de Temas**: Alternância entre tema claro e escuro via Context API.
-- **Sessão Persistente**: Verificação automática de sessão ao carregar a aplicação.
 - **Notificações**: Feedback visual via toasts de sucesso e erro.
-- **Toggle de Senha**: Visualização/ocultação de senha em inputs de tipo password.
+- **Toggle de Senha**: Visualização/ocultação de senha em inputs de tipo `password`.
 
 ## 🛡️ Regras de Validação
 
 ### Login
 
-- **E-mail**:
+- **Username (`username`)**:
   - Obrigatório.
-  - Deve ser um e-mail válido.
-- **Senha**:
+- **Senha (`password`)**:
   - Obrigatória.
   - Mínimo de 6 caracteres.
 
 ### Registro
 
-- **Nome**:
+- **Nome (`name`)**:
   - Obrigatório.
-  - Mínimo de 3 caracteres.
-- **E-mail**:
+  - Mínimo de 3 caracteres (dividido em `firstName` e `lastName` no envio).
+- **Username (`username`)**:
   - Obrigatório.
-  - Deve ser um e-mail válido.
-- **Senha**:
+- **Senha (`password`)**:
   - Obrigatória.
   - Mínimo de 6 caracteres.
-- **Confirmar Senha**:
+- **Confirmar Senha (`confirmPassword`)**:
   - Obrigatória.
   - Deve coincidir com a senha digitada.
 
@@ -82,24 +67,26 @@ src/
 │   ├── RedirectText/    # Texto com link de redirecionamento
 │   └── ThemeToggleButton/ # Botão de alternância de tema
 ├── context/             # Contextos React
-│   ├── AuthContext.tsx  # Gerenciamento de autenticação
+│   ├── AuthContext.tsx  # Gerenciamento de autenticação JWT e sessão
 │   └── ThemeContext.tsx # Gerenciamento de tema
 ├── pages/               # Páginas da aplicação
-│   ├── Login/          # Página de login
-│   ├── Register/       # Página de registro
-│   ├── Welcome/        # Página inicial pública
-│   └── Home/           # Página inicial autenticada
+│   ├── Login/           # Página de login
+│   ├── Register/        # Página de registro (simulado)
+│   ├── Welcome/         # Página inicial pública
+│   └── Home/            # Página inicial autenticada
 ├── services/            # Serviços externos
-│   └── supabase.ts     # Configuração do cliente Supabase
+│   └── api.ts           # Cliente HTTP e serviço de autenticação JWT (DummyJSON)
 ├── styles/              # Estilos globais
-│   ├── themes.ts       # Definição de temas
-│   └── styled.d.ts     # Tipagem para styled-components
-├── global.ts           # Estilos globais da aplicação
-├── App.tsx             # Componente raiz com roteamento
-└── main.tsx            # Ponto de entrada da aplicação
+│   ├── themes.ts        # Definição de temas
+│   └── styled.d.ts      # Tipagem para styled-components
+├── global.ts            # Estilos globais da aplicação
+├── App.tsx              # Componente raiz com roteamento
+└── main.tsx             # Ponto de entrada da aplicação
 ```
 
 ## 🛠️ Como Executar
+
+Não é necessário configurar variáveis de ambiente (`.env`), pois a aplicação consome diretamente a API pública `https://dummyjson.com`.
 
 1. Instale as dependências:
 
@@ -107,39 +94,40 @@ src/
 npm install
 ```
 
-2. Configure as variáveis de ambiente criando um arquivo `.env` (ou `.env.local`) na raiz do projeto:
-
-```env
-VITE_SUPABASE_URL=sua_url_supabase
-VITE_SUPABASE_ANON_KEY=sua_chave_anonima_supabase
-```
-
-3. Inicie o servidor de desenvolvimento:
+2. Inicie o servidor de desenvolvimento:
 
 ```bash
 npm run dev
 ```
 
-4. Para gerar o build de produção:
+3. Para gerar o build de produção:
 
 ```bash
 npm run build
 ```
 
-5. Para rodar o linting:
+4. Para rodar o linting:
 
 ```bash
 npm run lint
 ```
 
+### Credenciais de Teste (DummyJSON)
+
+Como o endpoint `/users/add` apenas simula o cadastro sem persistir o usuário no servidor, utilize um usuário existente do DummyJSON para testar o login:
+
+- **Username**: `emilys`
+- **Senha**: `emilyspass`
+- Lista completa de usuários de teste: [https://dummyjson.com/users](https://dummyjson.com/users)
+
 ## 🔐 Fluxo de Autenticação
 
-1. **Usuário não autenticado**: Acessa a página Welcome (`/`)
-2. **Login**: Fornece credenciais na página `/login`
-3. **Registro**: Cria nova conta em `/register` com nome, email e senha
-4. **Sessão ativa**: Ao fazer login, é redirecionado para `/home`
-5. **Proteção de rotas**: Tentar acessar `/home` sem autenticação redireciona para `/login`
-6. **Logout**: Usuário pode fazer logout através do botão no Header
+1. **Usuário não autenticado**: Acessa a página Welcome (`/`).
+2. **Login**: Informa `username` e senha na página `/login`, obtendo `accessToken` e `refreshToken` salvos no `localStorage`.
+3. **Registro**: Preenche o formulário em `/register` para envio simulado em `POST /users/add` e é redirecionado para `/login`.
+4. **Sessão ativa e restauração**: Ao abrir ou recarregar o app, o `AuthProvider` verifica o `accessToken` e consulta `/auth/me` (com renovação automática via `/auth/refresh` caso receba `401`).
+5. **Proteção de rotas**: Tentar acessar `/home` sem autenticação redireciona para `/login`; acessar `/`, `/login` ou `/register` autenticado redireciona para `/home`.
+6. **Logout**: Usuário pode encerrar a sessão pelo botão no Header, removendo os tokens do `localStorage`.
 
 ## 🎨 Gerenciamento de Temas
 
@@ -161,19 +149,30 @@ A aplicação conta com um sistema de design tokens semânticos suportando dois 
 
 Alternar entre temas através do botão no Header. A escolha é gerenciada via Context API.
 
-## 📚 Componentes Principais
+## 📚 Componentes e Serviços Principais
 
-### AuthContext
+### `api.ts`
+
+Centraliza a comunicação HTTP com a API DummyJSON:
+
+- `apiFetch`: Wrapper de `fetch` que injeta o token Bearer e renova o `accessToken` automaticamente em respostas `401`.
+- `loginRequest`: Autentica com `username` e `password` e salva os tokens no `localStorage`.
+- `registerRequest`: Realiza cadastro simulado via `POST /users/add`.
+- `getMeRequest`: Busca os dados do usuário autenticado via `/auth/me`.
+- `clearTokens`: Remove `accessToken` e `refreshToken` do `localStorage`.
+
+### `AuthContext`
 
 Gerencia o estado de autenticação, incluindo:
 
-- Usuário autenticado
-- Estado de carregamento da sessão
-- Função de logout
+- Usuário autenticado (`user`)
+- Estado de carregamento inicial da sessão (`isLoading`)
+- Indicador booleano de autenticação (`isAuthenticated`)
+- Funções `login` e `logout`
 
 **Hook**: `useAuth()`
 
-### ThemeContext
+### `ThemeContext`
 
 Gerencia o tema da aplicação:
 
@@ -182,13 +181,13 @@ Gerencia o tema da aplicação:
 
 **Hook**: `useAppTheme()`
 
-### ProtectedRoute
+### `ProtectedRoute`
 
 Envolve rotas que requerem autenticação. Redireciona usuários não autenticados para `/login`.
 
-### PublicRoute
+### `PublicRoute`
 
-Envolve rotas públicas. Redireciona usuários autenticados para `/home` se tentarem acessar rotas de autenticação.
+Envolve rotas públicas. Redireciona usuários autenticados para `/home` se tentarem acessar rotas públicas.
 
 ## 📋 Fluxo de Validação de Formulários
 
@@ -198,3 +197,12 @@ Tanto Login quanto Register utilizam:
 - **Zod** para definição e validação de schemas
 - Validação em modo `onChange` para feedback em tempo real
 - Botão submit desabilitado enquanto o formulário for inválido
+
+## 🛡️ Decisões de Autenticação e Segurança
+
+A camada de autenticação foi estruturada para demonstrar o fluxo completo de **JWT (JSON Web Token)** no Front-end de forma organizada e desacoplada da UI:
+
+- **Cliente HTTP centralizado (`apiFetch`)**: todas as requisições autenticadas passam por um wrapper que injeta automaticamente o cabeçalho `Authorization: Bearer <accessToken>` e intercepta respostas `401 Unauthorized` para renovar o token via `/auth/refresh` antes de encerrar a sessão.
+- **Access Token + Refresh Token**: o uso de um *Access Token* de vida curta reduz a janela de exposição caso o token seja comprometido, enquanto o *Refresh Token* permite renovar o acesso sem exigir novo login do usuário.
+- **Armazenamento (`localStorage` vs. Produção)**: neste projeto de estudo/portfólio consumindo uma API pública de demonstração, os tokens são armazenados no `localStorage` para facilitar a inspeção e implementação do fluxo `Bearer`. Em um ambiente de produção, a abordagem recomendada seria armazenar o token em **Cookies `HttpOnly`**, combinados com `Secure` (apenas HTTPS) e `SameSite=Lax` ou `Strict`, protegendo contra roubo via scripts (**XSS**) e mitigando ataques de **CSRF**.
+- **Rotas Protegidas como UX**: o componente `ProtectedRoute` garante uma boa experiência de navegação redirecionando usuários não autenticados para `/login`, sabendo que a segurança real dos dados depende sempre da validação da assinatura do JWT no back-end.

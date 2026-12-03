@@ -9,7 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 
 /**
  * Página inicial (home) da aplicação.
- * Exibe uma mensagem de boas-vindas personalizada com o nome ou email (nickname, antes da '@') do usuário autenticado.
+ * Exibe uma mensagem de boas-vindas personalizada com o primeiro nome ou nome de usuário autenticado.
  * É protegida pela rota ProtectedRoute e só é acessível a usuários autenticados.
  * @component
  * @returns {JSX.Element} Página inicial personalizada para o usuário
@@ -22,12 +22,12 @@ export const Home = () => {
   /**
    * Determina o nome a exibir na página.
    * Prioridade:
-   * 1. display_name dos metadados do usuário (nome fornecido no registro)
-   * 2. Email do usuário (apenas a parte antes do @)
+   * 1. firstName do usuário autenticado
+   * 2. username do usuário autenticado
    * 3. "Usuário" como valor padrão
    * @type {string}
    */
-  const userName = user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'Usuário';
+  const userName = user?.firstName || user?.username || 'Usuário';
 
   return (
     <Container>

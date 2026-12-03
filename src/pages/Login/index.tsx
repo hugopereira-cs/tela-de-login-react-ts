@@ -7,31 +7,31 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 import { Button } from '../../components/Button/Button';
 import { Input } from '../../components/Input/Input';
 import { Container } from '../../components/Container/Container';
 
 import { LoginContainer, Column, Spacing, Title } from './styles';
-import { supabase } from '../../services/supabase';
 import { RedirectText } from '../../components/RedirectText';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 /**
  * Schema de validação do formulário de login usando Zod.
- * Valida email como e-mail válido e senha com mínimo de 6 caracteres.
+ * Valida nome de usuário obrigatório e senha com mínimo de 6 caracteres.
  * @type {z.ZodObject}
  */
 const schema = z.object({
-  email: z.string().min(1, 'Campo obrigatório').email('Email inválido'),
-  password: z.string().min(6, 'Mínimo de 6 caracteres')
+  username: z.string().min(1, 'Nome de usuário é obrigatório'),
+  password: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres')
 });
 
 /**
- * Tipo infere do schema Zod para props do formulário de login.
+ * Tipo inferido do schema Zod para props do formulário de login.
  * @typedef {Object} FormLoginProps
- * @property {string} email - Email do usuário
+ * @property {string} username - Nome de usuário
  * @property {string} password - Senha do usuário
  */
 type FormLoginProps = z.infer<typeof schema>;
@@ -41,14 +41,14 @@ type FormLoginProps = z.infer<typeof schema>;
  * @type {FormLoginProps}
  */
 const defaultValues: FormLoginProps = {
-  email: '',
+  username: '',
   password: ''
 };
 
 /**
  * Página de login.
- * Permite que usuários autentiquem-se fornecendo email e senha.
- * Utiliza Supabase para autenticação e mostra notificações de sucesso/erro.
+ * Permite que usuários autentiquem-se fornecendo nome de usuário e senha.
+ * Utiliza autenticação JWT com DummyJSON e mostra notificações de sucesso/erro.
  * Redireciona para /home após login bem-sucedido.
  * @component
  * @returns {JSX.Element} Formulário de login
@@ -62,6 +62,7 @@ export const Login = () => {
    */
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   /**
    * Hook do react-hook-form para gerenciamento do formulário.
@@ -79,7 +80,7 @@ export const Login = () => {
 
   /**
    * Função chamada ao submeter o formulário.
-   * Envia credenciais para o Supabase e redireciona se bem-sucedido.
+   * Autentica o usuário via `login` do `AuthContext`, exibe toast de sucesso ou erro e redireciona para `/home`.
    * @async
    * @param {FormLoginProps} data - Dados validados do formulário
    */
@@ -87,20 +88,12 @@ export const Login = () => {
     try {
       setIsLoading(true);
 
-      const { error } = await supabase.auth.signInWithPassword({
-        email: data.email,
-        password: data.password
-      });
-
-      if (error) {
-        toast.error('Erro ao fazer login: ' + error.message);
-        return;
-      }
+      await login(data.username, data.password);
 
       toast.success('Login realizado com sucesso!');
       navigate('/home');
     } catch (error) {
-      console.error('Erro ao fazer login:', error);
+      toast.error(error instanceof Error ? error.message : 'Erro ao fazer login');
     } finally {
       setIsLoading(false);
     }
@@ -114,10 +107,10 @@ export const Login = () => {
             <Title>Login</Title>
             <Spacing />
             <Input
-              name="email"
-              placeholder="Email"
+              name="username"
+              placeholder="Username"
               control={control}
-              errorMessage={errors?.email?.message}
+              errorMessage={errors?.username?.message}
             />
             <Spacing />
             <Input

@@ -16,7 +16,6 @@ export const RegisterContainer = styled.div`
   transition: all 0.25s ease;
 
   @media (min-width: 768px) {
-    flex-direction: row;
     padding: 44px 40px;
     gap: 48px;
     align-items: center;
